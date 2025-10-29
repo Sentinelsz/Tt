@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกมคณิตศาสตร์</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100%;
+            color: #333;
+        }
+        
+        html {
+            height: 100%;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            padding: 30px;
+            text-align: center;
+            color: white;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .game-area {
+            padding: 40px;
+        }
+        
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid #4ecdc4;
+        }
+        
+        .question-number {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .question-text {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .option-btn {
+            background: white;
+            border: 3px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #495057;
+        }
+        
+        .option-btn:hover {
+            border-color: #4ecdc4;
+            background: #f0fdfc;
+            transform: translateY(-2px);
+        }
+        
+        .option-btn.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        
+        .option-btn.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+        
+        .next-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+        
+        .next-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result-screen {
+            text-align: center;
+            padding: 40px;
+        }
+        
+        .result-score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #4ecdc4;
+            margin-bottom: 20px;
+        }
+        
+        .result-message {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #495057;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+            
+            .question-text {
+                font-size: 1.5rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🧮 เกมคณิตศาสตร์</h1>
+            <div class="score-board">
+                <div>คะแนน: <span id="score">0</span></div>
+                <div>ข้อที่: <span id="current-question">1</span>/10</div>
+            </div>
+        </header>
+        
+        <main class="game-area">
+            <div id="question-container">
+                <div class="question-card">
+                    <div class="question-number">ข้อที่ <span id="question-num">1</span></div>
+                    <div class="question-text" id="question-text">12 + 8 = ?</div>
+                    <div class="options" id="options">
+                        <button class="option-btn" onclick="selectAnswer(0)">18</button>
+                        <button class="option-btn" onclick="selectAnswer(1)">20</button>
+                        <button class="option-btn" onclick="selectAnswer(2)">22</button>
+                        <button class="option-btn" onclick="selectAnswer(3)">24</button>
+                    </div>
+                    <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>ข้อต่อไป</button>
+                </div>
+            </div>
+            
+            <div id="result-container" class="result-screen hidden">
+                <div class="result-score" id="final-score">8/10</div>
+                <div class="result-message" id="result-message">เยี่ยมมาก! คุณทำได้ดีมาก</div>
+                <button class="restart-btn" onclick="restartGame()">เล่นใหม่</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "15 + 23 = ?",
+                options: ["35", "38", "40", "42"],
+                correct: 1
+            },
+            {
+                question: "56 - 29 = ?",
+                options: ["25", "27", "29", "31"],
+                correct: 1
+            },
+            {
+                question: "8 × 7 = ?",
+                options: ["54", "56", "58", "60"],
+                correct: 1
+            },
+            {
+                question: "84 ÷ 12 = ?",
+                options: ["6", "7", "8", "9"],
+                correct: 1
+            },
+            {
+                question: "45 + 37 = ?",
+                options: ["80", "82", "84", "86"],
+                correct: 1
+            },
+            {
+                question: "73 - 48 = ?",
+                options: ["23", "25", "27", "29"],
+                correct: 1
+            },
+            {
+                question: "9 × 6 = ?",
+                options: ["52", "54", "56", "58"],
+                correct: 1
+            },
+            {
+                question: "96 ÷ 8 = ?",
+                options: ["10", "11", "12", "13"],
+                correct: 2
+            },
+            {
+                question: "28 + 35 = ?",
+                options: ["61", "63", "65", "67"],
+                correct: 1
+            },
+            {
+                question: "14 × 5 = ?",
+                options: ["68", "70", "72", "74"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+
+        function displayQuestion() {
+            const question = questions[currentQuestionIndex];
+            document.getElementById('question-num').textContent = currentQuestionIndex + 1;
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('question-text').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn';
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index);
+                optionsContainer.appendChild(button);
+            });
+            
+            document.getElementById('next-btn').disabled = true;
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(answerIndex) {
+            if (selectedAnswer !== null) return;
+            
+            selectedAnswer = answerIndex;
+            const question = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option-btn');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === answerIndex && index !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (answerIndex === question.correct) {
+                score++;
+                document.getElementById('score').textContent = score;
+            }
+            
+            document.getElementById('next-
